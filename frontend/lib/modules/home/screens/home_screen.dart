@@ -295,7 +295,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       // Drawer lateral con perfil de Carlos Mendoza, buscador y módulos
       drawer: Drawer(
-        width: 280,
+        width: MediaQuery.of(context).size.width > 380
+            ? 315.0
+            : (MediaQuery.of(context).size.width * 0.82),
         backgroundColor: const Color(0xFF0F172A),
         child: AppNavigationDrawer(
           selectedIndex: _drawerSelectedIndex,

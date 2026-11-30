@@ -816,10 +816,10 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
         final itemIcon = _getMaterialIcon(m['nombre'] ?? '', catNombre);
 
         return Container(
-          margin: const EdgeInsets.only(bottom: 10),
+          margin: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color:
                   estado ? const Color(0xFFE2E8F0) : const Color(0xFFCBD5E1),
@@ -827,16 +827,16 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 8,
+                blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
             ],
           ),
           child: InkWell(
             onTap: () => _openEditMaterialDialog(m),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               child: Row(
                 children: [
                   // Icono temático de categoría con indicador sutil de estado
@@ -844,11 +844,11 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
                           color: catColor.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: catColor.withValues(alpha: 0.2),
                           ),
@@ -857,27 +857,27 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                         child: Icon(
                           itemIcon,
                           color: estado ? catColor : const Color(0xFF94A3B8),
-                          size: 22,
+                          size: 20,
                         ),
                       ),
                       Positioned(
                         top: -2,
                         right: -2,
                         child: Container(
-                          width: 10,
-                          height: 10,
+                          width: 9,
+                          height: 9,
                           decoration: BoxDecoration(
                             color: estado
                                 ? const Color(0xFF16A34A)
                                 : const Color(0xFF94A3B8),
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
+                            border: Border.all(color: Colors.white, width: 1.5),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
 
                   // Info del Material
                   Expanded(
@@ -888,64 +888,68 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
+                                horizontal: 5,
                                 vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0F172A)
                                     .withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(5),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 m['codigo'] ?? 'S/C',
                                 style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
                                   fontFamily: 'monospace',
                                   color: Color(0xFF0F172A),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 1.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: catColor.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Text(
-                                catNombre,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: catColor,
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: catColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  catNombre,
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: catColor,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 3),
                         Text(
                           m['nombre'] ?? '',
                           style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 12.0,
+                            fontWeight: FontWeight.w600,
                             color: estado
                                 ? const Color(0xFF0F172A)
                                 : const Color(0xFF64748B),
-                            height: 1.15,
+                            height: 1.2,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           'Unidad: ${m['unidad'] ?? 'Unidad'}',
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 10.5,
                             color: Color(0xFF64748B),
                           ),
                         ),
@@ -953,7 +957,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
 
                   // Precios & Stock destacados (Diseño limpio y profesional)
                   Column(
@@ -963,22 +967,22 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                       Text(
                         currencyFmt.format(precio),
                         style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
                           color: Color(0xFF0F172A),
                         ),
                       ),
                       const SizedBox(height: 3),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
+                          horizontal: 6,
+                          vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
                           color: stock > 0
                               ? const Color(0xFF16A34A).withValues(alpha: 0.1)
                               : const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(5),
                           border: Border.all(
                             color: stock > 0
                                 ? const Color(0xFF16A34A)
@@ -991,8 +995,8 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                               ? '$stock ${m['unidad'] ?? ''}'
                               : '0 ${m['unidad'] ?? 'und'}',
                           style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
                             color: stock > 0
                                 ? const Color(0xFF16A34A)
                                 : const Color(0xFF94A3B8),
@@ -1004,12 +1008,14 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
 
                   // Menú popup de opciones
                   PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                     icon: const Icon(
                       Icons.more_vert_rounded,
-                      size: 20,
+                      size: 19,
                       color: Color(0xFF94A3B8),
                     ),
-                    splashRadius: 18,
+                    splashRadius: 16,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),

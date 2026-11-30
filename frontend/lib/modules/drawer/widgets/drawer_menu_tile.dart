@@ -32,7 +32,7 @@ class _DrawerMenuTileState extends State<DrawerMenuTile> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1.5),
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         decoration: BoxDecoration(
           color: widget.isSelected
               ? activeColor.withValues(alpha: 0.12)
@@ -43,7 +43,7 @@ class _DrawerMenuTileState extends State<DrawerMenuTile> {
           borderRadius: BorderRadius.circular(8),
           onTap: widget.onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9.5),
             child: Row(
               children: [
                 // Icono
@@ -51,10 +51,10 @@ class _DrawerMenuTileState extends State<DrawerMenuTile> {
                   widget.isSelected && widget.item.activeIcon != null
                       ? widget.item.activeIcon
                       : widget.item.icon,
-                  size: 16.5,
+                  size: 17.5,
                   color: widget.isSelected ? activeColor : normalColor,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 11),
 
                 // Título
                 Expanded(
@@ -62,7 +62,7 @@ class _DrawerMenuTileState extends State<DrawerMenuTile> {
                     widget.item.title,
                     style: TextStyle(
                       color: widget.isSelected ? Colors.white : normalColor,
-                      fontSize: 11.5,
+                      fontSize: 12.0,
                       fontWeight: widget.isSelected
                           ? FontWeight.bold
                           : FontWeight.w500,
@@ -76,7 +76,7 @@ class _DrawerMenuTileState extends State<DrawerMenuTile> {
                 if (widget.isSelected)
                   Container(
                     width: 3.5,
-                    height: 16,
+                    height: 18,
                     decoration: BoxDecoration(
                       color: activeColor,
                       borderRadius: BorderRadius.circular(2),

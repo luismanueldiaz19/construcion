@@ -14,7 +14,7 @@ class AppNavigationDrawer extends StatefulWidget {
   final ValueChanged<int> onDestinationSelected;
   final VoidCallback? onCollapse;
   final VoidCallback? onScanQr;
-  final double width;
+  final double? width;
 
   const AppNavigationDrawer({
     super.key,
@@ -22,7 +22,7 @@ class AppNavigationDrawer extends StatefulWidget {
     required this.onDestinationSelected,
     this.onCollapse,
     this.onScanQr,
-    this.width = 280,
+    this.width,
   });
 
   @override
@@ -114,9 +114,12 @@ class _AppNavigationDrawerState extends State<AppNavigationDrawer> {
     const userRole = 'Admin · Plaza Moca SRL';
 
     final filteredSections = _getFilteredSections();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final effectiveWidth =
+        widget.width ?? (screenWidth > 380 ? 315.0 : (screenWidth * 0.82));
 
     return Container(
-      width: widget.width,
+      width: effectiveWidth,
       decoration: const BoxDecoration(
         color: Color(0xFF0F172A), // Base dark slate
         border: Border(right: BorderSide(color: Color(0xFF1E293B), width: 1.0)),
@@ -151,7 +154,7 @@ class _AppNavigationDrawerState extends State<AppNavigationDrawer> {
           ),
           const Divider(height: 1, color: Color(0xFF1E293B)),
 
-          // 2. Lista de Módulos Desplegables con scroll
+          // 2. Lista de Módulos Desplegables con scroll y espaciado proporcional
           Expanded(
             child: filteredSections.isEmpty
                 ? const Center(
@@ -161,13 +164,13 @@ class _AppNavigationDrawerState extends State<AppNavigationDrawer> {
                         'No se encontraron módulos',
                         style: TextStyle(
                           color: Color(0xFF64748B),
-                          fontSize: 11.5,
+                          fontSize: 12.0,
                         ),
                       ),
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     itemCount: filteredSections.length,
                     itemBuilder: (context, index) {
                       final section = filteredSections[index];
@@ -195,42 +198,57 @@ class _AppNavigationDrawerState extends State<AppNavigationDrawer> {
                   ),
           ),
 
-          // 3. Pie del Drawer: Cerrar Sesión
+          // 3. Pie del Drawer: Cerrar Sesión elevado (con margen inferior amplio y seguro)
           const Divider(height: 1, color: Color(0xFF1E293B)),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            color: const Color(0xFF0F172A),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => _handleLogout(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: const [
-                    Icon(
-                      Icons.logout_rounded,
-                      size: 18,
-                      color: Color(0xFFEF4444), // Red-500
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              14,
+              16,
+              28 + MediaQuery.of(context).padding.bottom,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _handleLogout(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFFEF4444).withValues(alpha: 0.25),
+                      width: 1.0,
                     ),
-                    SizedBox(width: 10),
-                    Text(
-                      'Cerrar Sesión',
-                      style: TextStyle(
-                        color: Color(0xFFEF4444),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        size: 19,
+                        color: Color(0xFFEF4444), // Red-500
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 10),
+                      Text(
+                        'Cerrar Sesión',
+                        style: TextStyle(
+                          color: Color(0xFFEF4444),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-
-          SizedBox(height: MediaQuery.of(context).padding.bottom),
         ],
       ),
     );

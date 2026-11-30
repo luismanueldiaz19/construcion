@@ -209,9 +209,9 @@ class ProjectBudgetStep extends StatelessWidget {
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+          constraints: const BoxConstraints(maxWidth: 490),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -235,52 +235,24 @@ class ProjectBudgetStep extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   const Text(
-                    'El archivo (.xlsx) debe contener estas columnas desde la fila 1:',
+                    'Estructura obligatoria de 5 columnas (desde la fila 1):',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       color: AppTheme.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('A: NO (Número, ej: 1.00, 1.01)',
-                            style: TextStyle(
-                                fontSize: 11.5, fontWeight: FontWeight.w600)),
-                        SizedBox(height: 3),
-                        Text('B: PARTIDAS (Descripción del trabajo)',
-                            style: TextStyle(
-                                fontSize: 11.5, fontWeight: FontWeight.w600)),
-                        SizedBox(height: 3),
-                        Text('C: CANT. (Cantidad)',
-                            style: TextStyle(
-                                fontSize: 11.5, fontWeight: FontWeight.w600)),
-                        SizedBox(height: 3),
-                        Text('D: UD (Unidad, ej: M2, M3, GL)',
-                            style: TextStyle(
-                                fontSize: 11.5, fontWeight: FontWeight.w600)),
-                        SizedBox(height: 3),
-                        Text('E: PU (Precio Unitario)',
-                            style: TextStyle(
-                                fontSize: 11.5, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
+
+                  // Vista previa visual de la hoja de Excel (.xlsx)
+                  _buildExcelPreviewTable(),
+
+                  const SizedBox(height: 12),
                   const AppAlert(
                     type: AppAlertType.info,
                     message:
-                        'Filas con CANT. vacío o 0 se toman como Partidas. Filas con CANT. > 0 se agregan como Sub-partidas.',
+                        'Filas con CANT. vacío o 0 se toman como Partidas. Filas con CANT. > 0 se agregan como Sub-partidas de la partida superior.',
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -315,6 +287,310 @@ class ProjectBudgetStep extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildExcelPreviewTable() {
+    const borderColor = Color(0xFFCBD5E1);
+    const headerBg = Color(0xFFF1F5F9);
+    const excelGreen = Color(0xFF15803D);
+
+    Widget cell({
+      required String text,
+      required double width,
+      bool isHeader = false,
+      bool isRowHeader = false,
+      bool isPartida = false,
+      TextAlign align = TextAlign.left,
+      Color? textColor,
+      Color? bgColor,
+    }) {
+      return Container(
+        width: width,
+        height: 25,
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+        decoration: BoxDecoration(
+          color: bgColor ??
+              (isHeader
+                  ? headerBg
+                  : (isPartida ? const Color(0xFFEFF6FF) : Colors.white)),
+          border: Border.all(color: borderColor, width: 0.5),
+        ),
+        alignment: align == TextAlign.center
+            ? Alignment.center
+            : (align == TextAlign.right
+                ? Alignment.centerRight
+                : Alignment.centerLeft),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: isRowHeader ? 9.0 : (isHeader ? 10.0 : 9.5),
+            fontWeight: isHeader || isPartida || isRowHeader
+                ? FontWeight.bold
+                : FontWeight.w500,
+            color: textColor ??
+                (isHeader
+                    ? const Color(0xFF0F172A)
+                    : (isRowHeader
+                        ? const Color(0xFF64748B)
+                        : (isPartida
+                            ? const Color(0xFF1D4ED8)
+                            : const Color(0xFF334155)))),
+            fontFamily: isRowHeader || isHeader ? null : 'monospace',
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFCBD5E1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Barra de título simulando pestaña de Excel
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            color: const Color(0xFF0F172A),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.grid_on_rounded,
+                  size: 14,
+                  color: Color(0xFF22C55E),
+                ),
+                const SizedBox(width: 6),
+                const Text(
+                  'Hoja1.xlsx (Vista previa)',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF22C55E).withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    'Columnas A - E',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF4ADE80),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Tabla interactiva con scroll horizontal para móviles
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Fila de letras de columnas (Excel standard)
+                Row(
+                  children: [
+                    cell(
+                        text: '',
+                        width: 26,
+                        isRowHeader: true,
+                        bgColor: const Color(0xFFE2E8F0)),
+                    cell(
+                        text: 'A',
+                        width: 48,
+                        isHeader: true,
+                        align: TextAlign.center),
+                    cell(
+                        text: 'B',
+                        width: 170,
+                        isHeader: true,
+                        align: TextAlign.center),
+                    cell(
+                        text: 'C',
+                        width: 58,
+                        isHeader: true,
+                        align: TextAlign.center),
+                    cell(
+                        text: 'D',
+                        width: 44,
+                        isHeader: true,
+                        align: TextAlign.center),
+                    cell(
+                        text: 'E',
+                        width: 68,
+                        isHeader: true,
+                        align: TextAlign.center),
+                  ],
+                ),
+                // Fila 1: Encabezados obligatorios
+                Row(
+                  children: [
+                    cell(text: '1', width: 26, isRowHeader: true),
+                    cell(
+                        text: 'NO',
+                        width: 48,
+                        isHeader: true,
+                        textColor: excelGreen),
+                    cell(
+                        text: 'PARTIDAS',
+                        width: 170,
+                        isHeader: true,
+                        textColor: excelGreen),
+                    cell(
+                        text: 'CANT.',
+                        width: 58,
+                        isHeader: true,
+                        align: TextAlign.right,
+                        textColor: excelGreen),
+                    cell(
+                        text: 'UD',
+                        width: 44,
+                        isHeader: true,
+                        align: TextAlign.center,
+                        textColor: excelGreen),
+                    cell(
+                        text: 'PU',
+                        width: 68,
+                        isHeader: true,
+                        align: TextAlign.right,
+                        textColor: excelGreen),
+                  ],
+                ),
+                // Fila 2: Ejemplo Partida 1 (CANT vacía o 0 = Partida)
+                Row(
+                  children: [
+                    cell(text: '2', width: 26, isRowHeader: true),
+                    cell(text: '1.00', width: 48, isPartida: true),
+                    cell(
+                        text: 'PRELIMINARES (Partida)',
+                        width: 170,
+                        isPartida: true),
+                    cell(
+                        text: '0',
+                        width: 58,
+                        isPartida: true,
+                        align: TextAlign.right,
+                        textColor: const Color(0xFF94A3B8)),
+                    cell(text: '', width: 44, isPartida: true),
+                    cell(text: '', width: 68, isPartida: true),
+                  ],
+                ),
+                // Fila 3: Ejemplo Subpartida 1.01 (CANT > 0 = Subpartida)
+                Row(
+                  children: [
+                    cell(text: '3', width: 26, isRowHeader: true),
+                    cell(text: '1.01', width: 48),
+                    cell(text: 'Limpieza y desbroce', width: 170),
+                    cell(
+                        text: '150.00',
+                        width: 58,
+                        align: TextAlign.right,
+                        textColor: const Color(0xFF16A34A)),
+                    cell(text: 'M2', width: 44, align: TextAlign.center),
+                    cell(text: '45.00', width: 68, align: TextAlign.right),
+                  ],
+                ),
+                // Fila 4: Ejemplo Subpartida 1.02
+                Row(
+                  children: [
+                    cell(text: '4', width: 26, isRowHeader: true),
+                    cell(text: '1.02', width: 48),
+                    cell(text: 'Replanteo y nivelación', width: 170),
+                    cell(
+                        text: '85.00',
+                        width: 58,
+                        align: TextAlign.right,
+                        textColor: const Color(0xFF16A34A)),
+                    cell(text: 'M2', width: 44, align: TextAlign.center),
+                    cell(text: '75.00', width: 68, align: TextAlign.right),
+                  ],
+                ),
+                // Fila 5: Ejemplo Partida 2
+                Row(
+                  children: [
+                    cell(text: '5', width: 26, isRowHeader: true),
+                    cell(text: '2.00', width: 48, isPartida: true),
+                    cell(
+                        text: 'MOVIMIENTO TIERRA',
+                        width: 170,
+                        isPartida: true),
+                    cell(
+                        text: '',
+                        width: 58,
+                        isPartida: true,
+                        align: TextAlign.right,
+                        textColor: const Color(0xFF94A3B8)),
+                    cell(text: '', width: 44, isPartida: true),
+                    cell(text: '', width: 68, isPartida: true),
+                  ],
+                ),
+                // Fila 6: Ejemplo Subpartida 2.01
+                Row(
+                  children: [
+                    cell(text: '6', width: 26, isRowHeader: true),
+                    cell(text: '2.01', width: 48),
+                    cell(text: 'Excavación zapata muro', width: 170),
+                    cell(
+                        text: '24.00',
+                        width: 58,
+                        align: TextAlign.right,
+                        textColor: const Color(0xFF16A34A)),
+                    cell(text: 'M3', width: 44, align: TextAlign.center),
+                    cell(text: '350.00', width: 68, align: TextAlign.right),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // Leyenda explicativa al pie de la tabla
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF8FAFC),
+              border: Border(
+                top: BorderSide(color: Color(0xFFE2E8F0), width: 0.5),
+              ),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.info_outline_rounded,
+                    size: 13, color: Color(0xFF2563EB)),
+                SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    'Azul (CANT 0 o vacío) = Partida Principal · Blanco (CANT > 0) = Sub-partida',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF475569),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

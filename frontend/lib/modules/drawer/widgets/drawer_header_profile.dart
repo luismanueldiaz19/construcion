@@ -146,7 +146,7 @@ class DrawerHeaderProfile extends StatelessWidget {
                     // Campo de búsqueda compacto
                     Expanded(
                       child: Container(
-                        height: 38,
+                        height: 40,
                         decoration: BoxDecoration(
                           color: const Color(0xFF1E293B),
                           borderRadius: BorderRadius.circular(8),
@@ -159,7 +159,7 @@ class DrawerHeaderProfile extends StatelessWidget {
                           onChanged: onSearchChanged,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11.5,
+                            fontSize: 12.0,
                             fontWeight: FontWeight.w500,
                           ),
                           decoration: InputDecoration(
@@ -167,11 +167,11 @@ class DrawerHeaderProfile extends StatelessWidget {
                             hintText: 'Buscar módulo...',
                             hintStyle: const TextStyle(
                               color: Color(0xFF64748B),
-                              fontSize: 11.5,
+                              fontSize: 12.0,
                             ),
                             prefixIcon: const Icon(
                               Icons.search_rounded,
-                              size: 16,
+                              size: 17,
                               color: Color(0xFF64748B),
                             ),
                             suffixIcon: searchController.text.isNotEmpty
@@ -182,7 +182,7 @@ class DrawerHeaderProfile extends StatelessWidget {
                                     },
                                     child: const Icon(
                                       Icons.close_rounded,
-                                      size: 15,
+                                      size: 16,
                                       color: Color(0xFF94A3B8),
                                     ),
                                   )
@@ -206,12 +206,12 @@ class DrawerHeaderProfile extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         onTap: onQrPressed,
                         child: Container(
-                          width: 38,
-                          height: 38,
+                          width: 40,
+                          height: 40,
                           alignment: Alignment.center,
                           child: const Icon(
                             Icons.qr_code_2_rounded,
-                            size: 20,
+                            size: 21,
                             color: Colors.white,
                           ),
                         ),
