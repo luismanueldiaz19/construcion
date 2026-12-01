@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -704,24 +705,12 @@ class _CuentasPorPagarScreenState extends State<CuentasPorPagarScreen> {
   }
 
   void _openPdf(int pagoId) async {
-    final url = Uri.parse('$host/api/v1/pagos-compras/$pagoId/pdf');
-    try {
-      final bool launched = await launchUrl(
-        url,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo abrir el PDF')),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error al abrir PDF: $e')));
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/api/v1/pagos-compras/$pagoId/pdf',
+      errorMessage: 'No se pudo abrir el PDF',
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   Widget _buildStatusBadge(String status, bool isVencida) {

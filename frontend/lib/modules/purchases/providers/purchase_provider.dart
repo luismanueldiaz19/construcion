@@ -87,6 +87,62 @@ class PurchaseProvider extends ChangeNotifier {
     }
   }
 
+  List<Map<String, dynamic>> get filledItems =>
+      items.where((item) => item['material_id'] != null).toList();
+
+  int get validItemCount => filledItems.length;
+
+  double get totalAmount => filledItems.fold<double>(
+        0.0,
+        (sum, item) =>
+            sum +
+            (((item['cantidad'] as num?)?.toDouble() ?? 0.0) *
+                ((item['precio_unitario'] as num?)?.toDouble() ?? 0.0)),
+      );
+
+  Map<dynamic, dynamic>? findMaterialById(int? materialId) {
+    if (materialId == null) return null;
+    for (final m in materiales) {
+      if (m is Map && m['id'] == materialId) return m;
+    }
+    return null;
+  }
+
+  void addMaterialToCart(int materialId) {
+    final bool isDuplicate = items.any(
+      (element) => element['material_id'] == materialId,
+    );
+    if (isDuplicate) {
+      throw Exception('Este material ya está agregado al carrito');
+    }
+
+    final selectedMaterial = findMaterialById(materialId);
+    final double defaultPrice = selectedMaterial != null
+        ? (double.tryParse(
+                selectedMaterial['precio_costo']?.toString() ?? '0',
+              ) ??
+            0.0)
+        : 0.0;
+
+    final emptyIdx = items.indexWhere((i) => i['material_id'] == null);
+    if (emptyIdx != -1) {
+      items[emptyIdx]['material_id'] = materialId;
+      items[emptyIdx]['cantidad'] = 1.0;
+      items[emptyIdx]['precio_unitario'] = defaultPrice;
+    } else {
+      items.add({
+        'material_id': materialId,
+        'cantidad': 1.0,
+        'precio_unitario': defaultPrice,
+      });
+    }
+    // Mantener fila vacía al final para modo escritorio
+    if (!items.any((i) => i['material_id'] == null)) {
+      items.add({'material_id': null, 'cantidad': 1.0, 'precio_unitario': 0.0});
+    }
+    notifyListeners();
+  }
+
   void addItem() {
     if (items.isNotEmpty) {
       final lastItem = items.last;
@@ -100,10 +156,13 @@ class PurchaseProvider extends ChangeNotifier {
   }
 
   void removeItem(int index) {
+    if (index < 0 || index >= items.length) return;
     if (items.length > 1) {
       items.removeAt(index);
-      notifyListeners();
+    } else {
+      items[0] = {'material_id': null, 'cantidad': 1.0, 'precio_unitario': 0.0};
     }
+    notifyListeners();
   }
 
   void updateItemMaterial(int index, int? materialId) {

@@ -45,6 +45,7 @@ use App\Http\Controllers\Api\NominaExportController;
 use App\Http\Controllers\Api\NominaReportController;
 use App\Http\Controllers\Api\Accounting\CierreContableController;
 use App\Http\Controllers\Api\Accounting\ConciliacionController;
+use App\Http\Controllers\Api\SecurePdfController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -59,12 +60,13 @@ Route::prefix('v1')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
     Route::middleware('auth:sanctum')->post('logout', [AuthController::class, 'logout']);
+    Route::middleware('auth:sanctum')->post('pdf/sign', [SecurePdfController::class, 'sign']);
 
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::apiResource('proyectos', ProyectoController::class);
     Route::apiResource('gastos-proyecto', GastoProyectoController::class)->except(['destroy']);
     Route::delete('gastos-proyecto/{gastoProyecto}', [GastoProyectoController::class, 'destroy'])->middleware('auth:sanctum');
-    Route::get('gastos-proyecto/{id}/pdf', [GastoProyectoController::class, 'imprimirRecibo']);
+    Route::get('gastos-proyecto/{id}/pdf', [GastoProyectoController::class, 'imprimirRecibo'])->middleware('secure.pdf');
     Route::post('proyectos/{id}/pago-cliente', [ProyectoController::class, 'pagoCliente']);
     Route::post('proyectos/{id}/logo', [ProyectoController::class, 'uploadLogo']);
     Route::delete('proyectos/{id}/logo', [ProyectoController::class, 'removeLogo']);
@@ -81,7 +83,7 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('inventarios-locales', InventarioLocalController::class);
     Route::get('/inventario-proyectos', [InventarioController::class, 'index']);
     Route::get('/inventario-proyectos/{id}', [InventarioController::class, 'show']);
-    Route::get('/inventario-proyectos/{id}/pdf', [InventarioController::class, 'downloadPdf']);
+    Route::get('/inventario-proyectos/{id}/pdf', [InventarioController::class, 'downloadPdf'])->middleware('secure.pdf');
     Route::apiResource('compras', CompraController::class)->except(['destroy']);
     Route::delete('compras/{compra}', [CompraController::class, 'destroy'])->middleware('auth:sanctum');
     Route::get('compras-pendientes', [CompraController::class, 'pendientes']);
@@ -97,7 +99,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/contabilidad/obligaciones', [ContabilidadController::class, 'obligaciones']);
     Route::post('/contabilidad/obligaciones/pagar', [ContabilidadController::class, 'pagarObligacion']);
     Route::get('/contabilidad/obligaciones/historial', [ContabilidadController::class, 'historialPagosObligaciones']);
-    Route::get('/contabilidad/obligaciones/historial/pdf', [ContabilidadController::class, 'historialPagosObligacionesPdf']);
+    Route::get('/contabilidad/obligaciones/historial/pdf', [ContabilidadController::class, 'historialPagosObligacionesPdf'])->middleware('secure.pdf');
 
     // Cierres Contables
     Route::get('/contabilidad/cierres', [CierreContableController::class, 'index']);
@@ -107,12 +109,12 @@ Route::prefix('v1')->group(function () {
     Route::get('/contabilidad/conciliaciones/bancos', [ConciliacionController::class, 'getBancos']);
     Route::get('/contabilidad/conciliaciones/movimientos', [ConciliacionController::class, 'getMovimientos']);
     Route::post('/contabilidad/conciliaciones/guardar', [ConciliacionController::class, 'saveConciliacion']);
-    Route::get('/contabilidad/conciliaciones/pdf', [ConciliacionController::class, 'generarPdf']);
+    Route::get('/contabilidad/conciliaciones/pdf', [ConciliacionController::class, 'generarPdf'])->middleware('secure.pdf');
 
     // Compras y Proveedores
     Route::apiResource('proveedores', ProveedorController::class);
     Route::post('proveedores/{id}/toggle-active', [ProveedorController::class, 'toggleActive']);
-    Route::get('compras/{id}/pdf', [CompraController::class, 'imprimirTicket']);
+    Route::get('compras/{id}/pdf', [CompraController::class, 'imprimirTicket'])->middleware('secure.pdf');
     Route::post('compras/{id}/documentos', [CompraController::class, 'uploadDocumento']);
     Route::delete('compras/documentos/{id}', [CompraController::class, 'deleteDocumento']);
     Route::post('recepciones', [RecepcionController::class, 'store']);
@@ -121,9 +123,9 @@ Route::prefix('v1')->group(function () {
     Route::post('transferencias', [TransferenciaController::class, 'store']);
     Route::get('cuentas-por-pagar', [PagoCompraController::class, 'index']);
     Route::post('pagos-compras', [PagoCompraController::class, 'store']);
-    Route::get('pagos-compras/{id}/pdf', [PagoCompraController::class, 'imprimirRecibo']);
+    Route::get('pagos-compras/{id}/pdf', [PagoCompraController::class, 'imprimirRecibo'])->middleware('secure.pdf');
     Route::get('pagos-historial', [PagosController::class, 'index']);
-    Route::get('pagos-historial/{tipo}/{id}/pdf', [PagosController::class, 'imprimirRecibo']);
+    Route::get('pagos-historial/{tipo}/{id}/pdf', [PagosController::class, 'imprimirRecibo'])->middleware('secure.pdf');
     Route::get('cuentas-por-cobrar', [CuentaPorCobrarController::class, 'index']);
     Route::get('/proyectos/{id}/documentos', [DocumentoController::class, 'index']);
     Route::post('/documentos', [DocumentoController::class, 'store']);
@@ -218,7 +220,7 @@ Route::prefix('v1')->group(function () {
 
         // Empleados y desgloses
         Route::get('/{id}/employee-summary',   [PayrollController::class, 'employeeSummary']);
-        Route::get('/{id}/vouchers/pdf',       [PayrollController::class, 'downloadVouchersPdf']);
+        Route::get('/{id}/vouchers/pdf',       [PayrollController::class, 'downloadVouchersPdf'])->middleware('secure.pdf');
         Route::get('/{id}/employee/{empId}',   [PayrollController::class, 'employeeDetail']);
         Route::put('/details/{detailId}',      [PayrollController::class, 'updateDetail']);
     });
@@ -254,8 +256,8 @@ Route::prefix('v1')->group(function () {
     // ── MÓDULO LED-HOUSE ───────────────────────────────────────────────
     Route::prefix('ledhouse')->group(function () {
         Route::get('/estado-resultado/matriz', [LedhouseEstadoResultadoController::class, 'matriz']);
-        Route::get('/estado-resultado/matriz-pdf', [LedhouseEstadoResultadoController::class, 'generateMatrizPdf']);
-        Route::get('/estado-resultado/pdf', [LedhouseEstadoResultadoController::class, 'generatePdf']);
+        Route::get('/estado-resultado/matriz-pdf', [LedhouseEstadoResultadoController::class, 'generateMatrizPdf'])->middleware('secure.pdf');
+        Route::get('/estado-resultado/pdf', [LedhouseEstadoResultadoController::class, 'generatePdf'])->middleware('secure.pdf');
         Route::get('/estado-resultado', [LedhouseEstadoResultadoController::class, 'index']);
         Route::get('/estado-resultado/summary', [LedhouseEstadoResultadoController::class, 'summary']);
         Route::post('/estado-resultado', [LedhouseEstadoResultadoController::class, 'store']);
@@ -267,9 +269,9 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('cxp', LedhouseCxpController::class);
 
         // CXC
-        Route::get('cxc/reporte-general-pdf', [LedhouseCxcController::class, 'reporteGeneralPdf']);
-        Route::get('cxc/reporte-agrupado-pdf', [LedhouseCxcController::class, 'reporteAgrupadoPdf']);
-        Route::get('cxc/reporte-pdf/{cliente_id}', [LedhouseCxcController::class, 'reportePdf']);
+        Route::get('cxc/reporte-general-pdf', [LedhouseCxcController::class, 'reporteGeneralPdf'])->middleware('secure.pdf');
+        Route::get('cxc/reporte-agrupado-pdf', [LedhouseCxcController::class, 'reporteAgrupadoPdf'])->middleware('secure.pdf');
+        Route::get('cxc/reporte-pdf/{cliente_id}', [LedhouseCxcController::class, 'reportePdf'])->middleware('secure.pdf');
         Route::get('cxc/grouped', [LedhouseCxcController::class, 'groupedByCliente']);
         Route::post('cxc/import-by-cliente/{cliente_id}', [LedhouseCxcController::class, 'importByCliente']);
         Route::apiResource('cxc', LedhouseCxcController::class);

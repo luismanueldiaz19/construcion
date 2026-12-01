@@ -1,4 +1,5 @@
 import 'package:construccion_erp/core/app_theme.dart';
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -159,18 +160,11 @@ class _GastosReportScreenState extends State<GastosReportScreen> {
               // Nota: Agregaremos soporte para rango de fechas si existe la variable
               // Por ahora enviamos los filtros básicos disponibles.
 
-              final url = Uri.parse('$host/reports/gastos/pdf$query');
-              if (await canLaunchUrl(url)) {
-                await launchUrl(url);
-              } else {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No se pudo generar el reporte PDF'),
-                    ),
-                  );
-                }
-              }
+              await PdfLauncherService.openPdf(
+                context,
+                '$host/reports/gastos/pdf$query',
+                errorMessage: 'No se pudo generar el reporte PDF',
+              );
             },
           ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _loadData),
@@ -424,22 +418,12 @@ class _GastosReportScreenState extends State<GastosReportScreen> {
                           ),
                           tooltip: 'Imprimir Comprobante',
                           onPressed: () async {
-                            final url = Uri.parse(
+                            await PdfLauncherService.openPdf(
+                              context,
                               '$host/gastos/${g['id']}/print',
+                              errorMessage:
+                                  'No se pudo abrir el enlace de impresión',
                             );
-                            if (await canLaunchUrl(url)) {
-                              await launchUrl(url);
-                            } else {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'No se pudo abrir el enlace de impresión',
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
                           },
                         ),
                       ],

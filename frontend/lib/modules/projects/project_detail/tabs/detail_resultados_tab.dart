@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/constants.dart';
+import '../../../../services/pdf_launcher_service.dart';
 import '../../../../services/accounting_service.dart';
 import '../../../../widgets/app_alert.dart';
 import '../../../../widgets/app_button.dart';
@@ -72,17 +73,11 @@ class _DetailResultadosTabState extends State<DetailResultadosTab> {
   }
 
   Future<void> _openPdf(BuildContext context, int proyectoId) async {
-    final uri =
-        Uri.parse('$host/reports/estado-resultados/pdf?proyecto_id=$proyectoId');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (context.mounted) {
-      AppAlert.showToast(
-        context,
-        'No se pudo abrir el PDF del Estado de Resultados.',
-        type: AppAlertType.error,
-      );
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/reports/estado-resultados/pdf?proyecto_id=$proyectoId',
+      errorMessage: 'No se pudo abrir el PDF del Estado de Resultados.',
+    );
   }
 
   @override

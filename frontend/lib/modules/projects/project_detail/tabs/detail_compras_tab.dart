@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/constants.dart';
 import '../../../../models/compra.dart';
 import '../../../../models/proyecto.dart';
+import '../../../../services/pdf_launcher_service.dart';
 import '../../../../services/purchase_service.dart';
-import '../../../../widgets/app_alert.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_date_range_picker_dialog.dart';
 import '../../../../widgets/app_empty_state.dart';
@@ -147,12 +146,11 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
     String rawUrl, {
     required String errorMessage,
   }) async {
-    final uri = Uri.parse(rawUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (context.mounted) {
-      AppAlert.showToast(context, errorMessage, type: AppAlertType.error);
-    }
+    await PdfLauncherService.openSmartUrl(
+      context,
+      rawUrl,
+      errorMessage: errorMessage,
+    );
   }
 
   Future<void> _openAddCompra() async {

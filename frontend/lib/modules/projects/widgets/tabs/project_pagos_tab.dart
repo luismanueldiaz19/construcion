@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -85,11 +86,11 @@ class ProjectPagosTab extends StatelessWidget {
                   backgroundColor: Colors.deepOrange.shade50,
                 ),
                 onPressed: () async {
-                  final url = '$host/reports/pagos-cliente/pdf?proyecto_id=${proyecto.id}';
-                  final uri = Uri.parse(url);
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri);
-                  }
+                  await PdfLauncherService.openPdf(
+                    context,
+                    '$host/reports/pagos-cliente/pdf?proyecto_id=${proyecto.id}',
+                    errorMessage: 'No se pudo abrir el reporte de cobros',
+                  );
                 },
               ),
             ],
@@ -194,13 +195,11 @@ class ProjectPagosTab extends StatelessWidget {
   }
 
   void _openPagoPdf(BuildContext context, int id) async {
-    final url = Uri.parse('$host/api/v1/pagos-historial/Cobro/$id/pdf');
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo abrir el PDF del recibo')),
-        );
-      }
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/api/v1/pagos-historial/Cobro/$id/pdf',
+      errorMessage: 'No se pudo abrir el PDF del recibo',
+      mode: LaunchMode.externalApplication,
+    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/constants.dart';
 import '../../../services/accounting_service.dart';
+import '../../../services/pdf_launcher_service.dart';
 import '../../../widgets/app_alert.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_confirm_dialog.dart';
@@ -56,15 +57,13 @@ class _HomeCxcScreenState extends State<HomeCxcScreen> {
     try {
       final results = await Future.wait([
         _accountingService.getCuentasPorCobrar(),
-        _accountingService.getBancos(),
         _accountingService.getAllPagosHistorial(),
       ]);
 
       if (!mounted) return;
       setState(() {
         _cuentas = results[0];
-        _bancos = results[1];
-        _historial = results[2]
+        _historial = results[1]
             .where((item) => item['tipo'] == 'Cobro')
             .toList();
         _isLoading = false;
@@ -104,6 +103,13 @@ class _HomeCxcScreenState extends State<HomeCxcScreen> {
   }
 
   Future<void> _openCobroSheet(dynamic cuenta) async {
+    // Cargar bancos bajo demanda solo cuando el usuario va a registrar un cobro
+    if (_bancos.isEmpty) {
+      try {
+        _bancos = await _accountingService.getBancos();
+      } catch (_) {}
+    }
+    if (!mounted) return;
     final created = await RegistrarCobroSheet.show(
       context,
       cuenta: Map<String, dynamic>.from(cuenta as Map),
@@ -119,17 +125,14 @@ class _HomeCxcScreenState extends State<HomeCxcScreen> {
     required String errorMessage,
     bool external = false,
   }) async {
-    final uri = Uri.parse(rawUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(
-        uri,
-        mode: external
-            ? LaunchMode.externalApplication
-            : LaunchMode.platformDefault,
-      );
-    } else if (mounted) {
-      AppAlert.showToast(context, errorMessage, type: AppAlertType.error);
-    }
+    await PdfLauncherService.openSmartUrl(
+      context,
+      rawUrl,
+      errorMessage: errorMessage,
+      mode: external
+          ? LaunchMode.externalApplication
+          : LaunchMode.platformDefault,
+    );
   }
 
   Future<void> _deleteComprobante(int id) async {

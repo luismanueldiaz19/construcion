@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/constants.dart';
-import '../../../../widgets/app_alert.dart';
+import '../../../../services/pdf_launcher_service.dart';
 import '../../../../widgets/app_button.dart';
 import '../providers/project_detail_provider.dart';
 
@@ -17,16 +16,11 @@ class DetailReportesTab extends StatelessWidget {
     String rawUrl,
     String title,
   ) async {
-    final uri = Uri.parse(rawUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (context.mounted) {
-      AppAlert.showToast(
-        context,
-        'No se pudo abrir: $title',
-        type: AppAlertType.error,
-      );
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      rawUrl,
+      errorMessage: 'No se pudo abrir: $title',
+    );
   }
 
   @override

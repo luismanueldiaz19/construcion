@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -59,16 +60,12 @@ class _ReportePorCuentasWidgetState extends State<ReportePorCuentasWidget> {
       urlStr += '&meses=${_selectedMonths.join(",")}';
     }
 
-    final url = Uri.parse(urlStr);
-
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('No se pudo abrir el PDF.')));
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      urlStr,
+      errorMessage: 'No se pudo abrir el PDF.',
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   @override

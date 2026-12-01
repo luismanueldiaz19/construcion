@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -675,20 +676,14 @@ class _CxcScreenState extends State<CxcScreen> with TickerProviderStateMixin {
             tooltip: 'Generar PDF',
             color: Colors.redAccent,
             onTap: () async {
-              String endpoint = _tabController.index == 0
+              final endpoint = _tabController.index == 0
                   ? '/api/v1/ledhouse/cxc/reporte-agrupado-pdf'
                   : '/api/v1/ledhouse/cxc/reporte-general-pdf';
-              final url = Uri.parse('$host$endpoint');
-              if (!await launchUrl(url)) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No se pudo abrir el PDF'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              }
+              await PdfLauncherService.openPdf(
+                context,
+                '$host$endpoint',
+                errorMessage: 'No se pudo abrir el PDF',
+              );
             },
           ),
           const SizedBox(width: 4),

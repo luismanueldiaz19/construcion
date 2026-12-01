@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../models/proyecto.dart';
@@ -215,12 +216,12 @@ class _ProjectProfitLossTabState extends State<ProjectProfitLossTab> {
                                 backgroundColor: Colors.deepOrange.shade50,
                               ),
                               onPressed: () async {
-                                final url =
-                                    '$host/reports/estado-resultados/pdf?proyecto_id=${widget.proyecto.id}';
-                                final uri = Uri.parse(url);
-                                if (await canLaunchUrl(uri)) {
-                                  await launchUrl(uri);
-                                }
+                                await PdfLauncherService.openPdf(
+                                  context,
+                                  '$host/reports/estado-resultados/pdf?proyecto_id=${widget.proyecto.id}',
+                                  errorMessage:
+                                      'No se pudo abrir el Estado de Resultados PDF',
+                                );
                               },
                             ),
                             const SizedBox(width: 8),

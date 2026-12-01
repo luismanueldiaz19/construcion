@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -387,19 +388,11 @@ class _CxcClienteDetailScreenState extends State<CxcClienteDetailScreen> {
             ),
             tooltip: 'Generar PDF',
             onPressed: () async {
-              final url = Uri.parse(
+              await PdfLauncherService.openPdf(
+                context,
                 '$host/api/v1/ledhouse/cxc/reporte-pdf/$_clienteId',
+                errorMessage: 'No se pudo abrir el PDF',
               );
-              if (!await launchUrl(url)) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No se pudo abrir el PDF'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              }
             },
           ),
           const SizedBox(width: 8),

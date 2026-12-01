@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -608,15 +609,11 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                             ),
                             tooltip: 'Ver Recibo PDF',
                             onPressed: () async {
-                              final url = Uri.parse(
+                              await PdfLauncherService.openPdf(
+                                context,
                                 '$host/api/v1/pagos-historial/Cobro/${pago['id']}/pdf',
+                                mode: LaunchMode.externalApplication,
                               );
-                              if (await canLaunchUrl(url)) {
-                                await launchUrl(
-                                  url,
-                                  mode: LaunchMode.externalApplication,
-                                );
-                              }
                             },
                           ),
                         ],
@@ -1429,15 +1426,11 @@ class _CuentasPorCobrarScreenState extends State<CuentasPorCobrarScreen> {
                       icon: const Icon(Icons.picture_as_pdf, color: Colors.red),
                       tooltip: 'Ver Recibo PDF',
                       onPressed: () async {
-                        final url = Uri.parse(
+                        await PdfLauncherService.openPdf(
+                          context,
                           '$host/api/v1/pagos-historial/Cobro/${pago['id']}/pdf',
+                          mode: LaunchMode.externalApplication,
                         );
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(
-                            url,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        }
                       },
                     ),
                   ],

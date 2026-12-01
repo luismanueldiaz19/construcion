@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -169,10 +170,11 @@ class CompraDetailPanel extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
               tooltip: 'Imprimir Factura',
               onPressed: () async {
-                final url = Uri.parse('$host/compras/${detail['id']}/print');
-                if (await canLaunchUrl(url)) {
-                  await launchUrl(url);
-                }
+                await PdfLauncherService.openPdf(
+                  context,
+                  '$host/compras/${detail['id']}/print',
+                  errorMessage: 'No se pudo abrir la factura PDF.',
+                );
               },
             ),
             IconButton(

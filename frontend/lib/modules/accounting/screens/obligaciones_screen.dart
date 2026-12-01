@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -282,18 +283,17 @@ class _ObligacionesScreenState extends State<ObligacionesScreen> {
                 ),
                 onPressed: () {
                   String url =
-                      '$host/api/v1/contabilidad/obligaciones/historial/pdf?';
+                      '$host/api/v1/contabilidad/obligaciones/historial/pdf';
                   if (_startDate != null && _endDate != null) {
                     final s = DateFormat('yyyy-MM-dd').format(_startDate!);
                     final e = DateFormat('yyyy-MM-dd').format(_endDate!);
-                    url += 'start_date=$s&end_date=$e';
+                    url += '?start_date=$s&end_date=$e';
                   }
-
-                  try {
-                    launchUrl(Uri.parse(url));
-                  } catch (e) {
-                    debugPrint('No se pudo abrir el PDF');
-                  }
+                  PdfLauncherService.openPdf(
+                    context,
+                    url,
+                    errorMessage: 'No se pudo abrir el PDF',
+                  );
                 },
               ),
             ],

@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -36,16 +37,11 @@ class ProjectReportesTab extends StatelessWidget {
             Icons.picture_as_pdf,
             Colors.redAccent,
             () async {
-              final url = Uri.parse('$host/reports/proyecto/${proyecto.id}/pdf');
-              if (await canLaunchUrl(url)) {
-                await launchUrl(url);
-              } else {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('No se pudo abrir el reporte PDF')),
-                  );
-                }
-              }
+              await PdfLauncherService.openPdf(
+                context,
+                '$host/reports/proyecto/${proyecto.id}/pdf',
+                errorMessage: 'No se pudo abrir el reporte PDF',
+              );
             },
           ),
           const SizedBox(height: 16),

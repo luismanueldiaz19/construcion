@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -93,18 +94,11 @@ class _CompraDetailScreenState extends State<CompraDetailScreen> {
             icon: const Icon(Icons.print),
             tooltip: 'Imprimir Factura',
             onPressed: () async {
-              final url = Uri.parse('$host/compras/${_compra!['id']}/print');
-              if (await canLaunchUrl(url)) {
-                await launchUrl(url);
-              } else {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No se pudo abrir el enlace de impresión'),
-                    ),
-                  );
-                }
-              }
+              await PdfLauncherService.openPdf(
+                context,
+                '$host/compras/${_compra!['id']}/print',
+                errorMessage: 'No se pudo abrir el enlace de impresión',
+              );
             },
           ),
         ],

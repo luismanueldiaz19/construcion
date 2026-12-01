@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -89,18 +90,11 @@ class _GastoDetailScreenState extends State<GastoDetailScreen> {
             icon: const Icon(Icons.print),
             tooltip: 'Imprimir Comprobante',
             onPressed: () async {
-              final url = Uri.parse('$host/gastos/${_gasto!['id']}/print');
-              if (await canLaunchUrl(url)) {
-                await launchUrl(url);
-              } else {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No se pudo abrir el enlace de impresión'),
-                    ),
-                  );
-                }
-              }
+              await PdfLauncherService.openPdf(
+                context,
+                '$host/gastos/${_gasto!['id']}/print',
+                errorMessage: 'No se pudo abrir el enlace de impresión',
+              );
             },
           ),
           if (context.watch<AuthProvider>().username == 'ludeveloper')

@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -435,20 +436,11 @@ class _ConciliacionesScreenState extends State<ConciliacionesScreen>
                     onPressed: _selectedBancoId == null
                         ? null
                         : () async {
-                            final url = Uri.parse(
+                            await PdfLauncherService.openPdf(
+                              context,
                               '$host/api/v1/contabilidad/conciliaciones/pdf?banco_id=$_selectedBancoId&anio=$_selectedYear&mes=$_selectedMonth',
+                              errorMessage: 'No se pudo abrir el PDF',
                             );
-                            if (await canLaunchUrl(url)) {
-                              await launchUrl(url);
-                            } else {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('No se pudo abrir el PDF'),
-                                  ),
-                                );
-                              }
-                            }
                           },
                   ),
                   const SizedBox(width: 8),

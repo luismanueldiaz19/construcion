@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -398,10 +399,11 @@ class _CobrosScreenState extends State<CobrosScreen> {
                 tooltip: 'Ver Recibo PDF',
                 splashRadius: 20,
                 onPressed: () async {
-                  final url = Uri.parse('$host/api/v1/pagos-historial/Cobro/${item['id']}/pdf');
-                  if (await canLaunchUrl(url)) {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  }
+                  await PdfLauncherService.openPdf(
+                    context,
+                    '$host/api/v1/pagos-historial/Cobro/${item['id']}/pdf',
+                    mode: LaunchMode.externalApplication,
+                  );
                 },
               ),
             ],

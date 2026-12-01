@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -48,16 +49,11 @@ class _ComprasReportScreenContent extends StatelessWidget {
           'fecha_fin=${DateFormat('yyyy-MM-dd').format(provider.selectedDateRange!.end)}&';
     }
 
-    final url = Uri.parse('$host/reports/compras/pdf$query');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo generar el reporte PDF')),
-        );
-      }
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/reports/compras/pdf$query',
+      errorMessage: 'No se pudo generar el reporte PDF',
+    );
   }
 
   void _showFilterBottomSheet(BuildContext context) {

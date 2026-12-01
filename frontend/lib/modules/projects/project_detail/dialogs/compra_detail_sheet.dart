@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/constants.dart';
+import '../../../../services/pdf_launcher_service.dart';
 import '../../../../services/purchase_service.dart';
 import '../../../../widgets/app_alert.dart';
 import '../../../../widgets/app_empty_state.dart';
@@ -64,16 +65,11 @@ class _CompraDetailSheetState extends State<CompraDetailSheet> {
   }
 
   Future<void> _printPdf(BuildContext context) async {
-    final uri = Uri.parse('$host/compras/${widget.compraId}/print');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (context.mounted) {
-      AppAlert.showToast(
-        context,
-        'No se pudo abrir la factura PDF.',
-        type: AppAlertType.error,
-      );
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/compras/${widget.compraId}/print',
+      errorMessage: 'No se pudo abrir la factura PDF.',
+    );
   }
 
   double _toDouble(dynamic value) =>

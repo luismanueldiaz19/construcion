@@ -67,13 +67,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _autofillCredentials() {
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _usernameController.text = "ludeveloper";
-      _passwordController.text = "199512";
-    });
-  }
+  // void _autofillCredentials() {
+  //   FocusScope.of(context).unfocus();
+  //   setState(() {
+  //     _usernameController.text = "ludeveloper";
+  //     _passwordController.text = "199512";
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -487,25 +487,25 @@ class _LoginScreenState extends State<LoginScreen> {
 
             const SizedBox(height: 14),
 
-            // Atajo de desarrollo para rellenar credenciales rápidamente
-            Center(
-              child: TextButton.icon(
-                onPressed: _autofillCredentials,
-                icon: const Icon(
-                  Icons.vpn_key_outlined,
-                  size: 13,
-                  color: Color(0xFF94A3B8),
-                ),
-                label: const Text(
-                  'Rellenar credenciales de prueba',
-                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
-                ),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 26),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-              ),
-            ),
+            // // Atajo de desarrollo para rellenar credenciales rápidamente
+            // Center(
+            //   child: TextButton.icon(
+            //     onPressed: _autofillCredentials,
+            //     icon: const Icon(
+            //       Icons.vpn_key_outlined,
+            //       size: 13,
+            //       color: Color(0xFF94A3B8),
+            //     ),
+            //     label: const Text(
+            //       'Rellenar credenciales de prueba',
+            //       style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+            //     ),
+            //     style: TextButton.styleFrom(
+            //       minimumSize: const Size(0, 26),
+            //       padding: const EdgeInsets.symmetric(horizontal: 8),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ),

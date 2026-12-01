@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -114,16 +115,12 @@ class _LedhouseDetallesCuentasState extends State<LedhouseDetallesCuentas> {
 
     final queryString = '?${queryParams.join('&')}';
     final urlStr = '$host/api/v1/ledhouse/estado-resultado/pdf$queryString';
-    final url = Uri.parse(urlStr);
-
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    } else {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('No se pudo abrir el PDF.')));
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      urlStr,
+      errorMessage: 'No se pudo abrir el PDF.',
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   @override

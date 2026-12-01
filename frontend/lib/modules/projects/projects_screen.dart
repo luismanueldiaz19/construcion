@@ -1,4 +1,5 @@
 import 'package:construccion_erp/core/app_theme.dart';
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -465,24 +466,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                           );
                                           break;
                                         case 'Pdf':
-                                          final url = Uri.parse(
+                                          await PdfLauncherService.openPdf(
+                                            context,
                                             '$host/reports/proyecto/${proyecto.id}/pdf',
+                                            errorMessage:
+                                                'No se pudo abrir el reporte completo del proyecto',
                                           );
-                                          if (await canLaunchUrl(url)) {
-                                            await launchUrl(url);
-                                          } else {
-                                            if (context.mounted) {
-                                              ScaffoldMessenger.of(
-                                                context,
-                                              ).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                    'No se pudo abrir el reporte completo del proyecto',
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          }
                                           break;
                                         case 'eliminar':
                                           final confirm = await showDialog<bool>(

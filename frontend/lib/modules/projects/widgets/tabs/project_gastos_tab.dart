@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -148,12 +149,11 @@ class ProjectGastosTab extends StatelessWidget {
                   backgroundColor: Colors.deepOrange.shade50,
                 ),
                 onPressed: () async {
-                  final url =
-                      '$host/reports/gastos/pdf?proyecto_id=${provider.proyecto!.id}';
-                  final uri = Uri.parse(url);
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri);
-                  }
+                  await PdfLauncherService.openPdf(
+                    context,
+                    '$host/reports/gastos/pdf?proyecto_id=${provider.proyecto!.id}',
+                    errorMessage: 'No se pudo abrir el reporte de gastos',
+                  );
                 },
               ),
               const SizedBox(width: 12),
@@ -208,16 +208,12 @@ class ProjectGastosTab extends StatelessWidget {
   }
 
   Future<void> _openGastoPdf(BuildContext context, int id) async {
-    final url = Uri.parse('$host/api/v1/gastos-proyecto/$id/pdf');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    } else {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo abrir el recibo PDF')),
-        );
-      }
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/api/v1/gastos-proyecto/$id/pdf',
+      errorMessage: 'No se pudo abrir el recibo PDF',
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   Future<void> _deleteGasto(

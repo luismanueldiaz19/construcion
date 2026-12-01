@@ -68,13 +68,27 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _currentIndex;
   int _drawerSelectedIndex = 0;
 
-  final List<Widget> _pages = const [
-    HomeProyectosScreen(),
-    HomeClientesScreen(),
-    HomeInventarioScreen(),
-    HomeCxcScreen(),
-    HomeMasScreen(),
-  ];
+  /// Carga diferida (Lazy Loading): cada pestaña se construye y consulta al
+  /// servidor únicamente la primera vez que el usuario la abre, y luego se
+  /// mantiene viva en memoria dentro del `IndexedStack`.
+  late final Set<int> _loadedTabs;
+  final List<Widget?> _builtPages = List<Widget?>.filled(5, null);
+
+  Widget _createPage(int index) {
+    switch (index) {
+      case 0:
+        return const HomeProyectosScreen();
+      case 1:
+        return const HomeClientesScreen();
+      case 2:
+        return const HomeInventarioScreen();
+      case 3:
+        return const HomeCxcScreen();
+      case 4:
+      default:
+        return const HomeMasScreen();
+    }
+  }
 
   static const List<_TabMeta> _tabMetas = [
     _TabMeta(
@@ -136,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    _loadedTabs = {_currentIndex};
   }
 
   void _openDrawer() {
@@ -148,8 +163,9 @@ class _HomeScreenState extends State<HomeScreen> {
       _openDrawer();
       return;
     }
-    if (_currentIndex != index) {
+    if (_currentIndex != index || !_loadedTabs.contains(index)) {
       setState(() {
+        _loadedTabs.add(index);
         _currentIndex = index;
       });
     }
@@ -315,7 +331,15 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
       ),
-      body: IndexedStack(index: _currentIndex, children: _pages),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: List<Widget>.generate(_builtPages.length, (i) {
+          if (!_loadedTabs.contains(i)) {
+            return const SizedBox.shrink();
+          }
+          return _builtPages[i] ??= _createPage(i);
+        }),
+      ),
       bottomNavigationBar: CustomHomeBottomNav(
         currentIndex: _currentIndex,
         onTap: _onTabTapped,

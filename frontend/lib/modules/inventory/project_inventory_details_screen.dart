@@ -6,7 +6,7 @@ import '../../services/project_service.dart';
 import '../../core/constants.dart';
 import '../../models/proyecto.dart';
 import '../../models/local_inventory.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import '../../widgets/app_header_bar.dart';
 import 'reception_screen.dart';
 
@@ -95,17 +95,11 @@ class _ProjectInventoryDetailsScreenState
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) async {
-              final url = Uri.parse(
+              await PdfLauncherService.openPdf(
+                context,
                 '$host/api/v1/inventario-proyectos/${widget.proyectoId}/pdf?tipo=$value',
+                errorMessage: 'No se pudo abrir el PDF',
               );
-              final scaffoldMessenger = ScaffoldMessenger.of(context);
-              if (await canLaunchUrl(url)) {
-                await launchUrl(url);
-              } else {
-                scaffoldMessenger.showSnackBar(
-                  const SnackBar(content: Text('No se pudo abrir el PDF')),
-                );
-              }
             },
             icon: const Icon(
               Icons.picture_as_pdf_outlined,

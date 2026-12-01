@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -408,10 +409,11 @@ class ProjectPartidasTab extends StatelessWidget {
                         constraints: const BoxConstraints(),
                         tooltip: 'Imprimir',
                         onPressed: () async {
-                          final url = Uri.parse(
+                          await PdfLauncherService.openPdf(
+                            context,
                             '$host/reports/partida/${partida.id}/pdf',
+                            errorMessage: 'No se pudo abrir el PDF de la partida',
                           );
-                          if (await canLaunchUrl(url)) await launchUrl(url);
                         },
                       ),
                     ],

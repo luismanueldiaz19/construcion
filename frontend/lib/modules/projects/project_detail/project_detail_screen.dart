@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/app_theme.dart';
 import '../../../core/constants.dart';
 import '../../../models/proyecto.dart';
-import '../../../widgets/app_alert.dart';
+import '../../../services/pdf_launcher_service.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_header_bar.dart';
 import '../project_documents_screen.dart';
@@ -72,16 +71,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   }
 
   Future<void> _openPdfReport(BuildContext context, int proyectoId) async {
-    final url = Uri.parse('$host/reports/proyecto/$proyectoId/pdf');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else if (context.mounted) {
-      AppAlert.showToast(
-        context,
-        'No se pudo abrir el reporte PDF del proyecto.',
-        type: AppAlertType.error,
-      );
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/reports/proyecto/$proyectoId/pdf',
+      errorMessage: 'No se pudo abrir el reporte PDF del proyecto.',
+    );
   }
 
   @override

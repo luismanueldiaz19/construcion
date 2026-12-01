@@ -5,6 +5,7 @@ import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_screen_wrapper.dart';
 import '../providers/purchase_provider.dart';
 import '../widgets/purchase_bottom_bar.dart';
+import '../widgets/purchase_cart_widget.dart';
 import '../widgets/purchase_details_card.dart';
 import '../widgets/purchase_items_table.dart';
 
@@ -59,6 +60,8 @@ class _PurchaseFormContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<PurchaseProvider>();
+    final isMobile = MediaQuery.of(context).size.width < 850;
+    final cartCount = provider.validItemCount;
 
     return AppScreenWrapper(
       title: 'Nueva Orden de Compra',
@@ -72,21 +75,31 @@ class _PurchaseFormContent extends StatelessWidget {
       actions: [
         // Botón Mis Borradores
         AppButton(
-          text: 'Mis Borradores',
+          text: isMobile ? 'Borradores' : 'Mis Borradores',
           icon: Icons.bookmark_border_rounded,
           variant: AppButtonVariant.outlined,
           size: AppButtonSize.compact,
           onPressed: () => _showDraftsDialog(context, provider),
         ),
 
-        // Botón Agregar Material
-        AppButton(
-          text: 'Agregar Material',
-          icon: Icons.add_rounded,
-          variant: AppButtonVariant.primary,
-          size: AppButtonSize.compact,
-          onPressed: () => provider.addItem(),
-        ),
+        if (isMobile)
+          // Botón Carrito en móvil para acceso rápido sin scroll
+          AppButton(
+            text: cartCount > 0 ? 'Carrito ($cartCount)' : 'Carrito',
+            icon: Icons.shopping_cart_rounded,
+            variant: AppButtonVariant.primary,
+            size: AppButtonSize.compact,
+            onPressed: () => PurchaseCartSheet.show(context, provider),
+          )
+        else
+          // Botón Agregar Material en escritorio
+          AppButton(
+            text: 'Agregar Material',
+            icon: Icons.add_rounded,
+            variant: AppButtonVariant.primary,
+            size: AppButtonSize.compact,
+            onPressed: () => openPurchaseMaterialPicker(context, provider),
+          ),
       ],
       // Modo 1: Escritorio (>= 850px) - Distribución horizontal de 2 columnas + barra inferior
       desktopView: Column(
@@ -117,15 +130,15 @@ class _PurchaseFormContent extends StatelessWidget {
           PurchaseBottomBar(popOnSuccess: popOnSuccess),
         ],
       ),
-      // Modo 2: Móvil (< 850px) - Distribución vertical con scroll seguro
+      // Modo 2: Móvil (< 850px) - Carrito compacto + detalles sin scroll infinito
       mobileView: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const PurchaseCartSummaryCard(),
+            const SizedBox(height: 12),
             const PurchaseDetailsCard(),
-            const SizedBox(height: 14),
-            const PurchaseItemsTable(),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             PurchaseBottomBar(popOnSuccess: popOnSuccess),
             const SizedBox(height: 20),
           ],

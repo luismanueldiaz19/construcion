@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launcher;
@@ -69,23 +70,12 @@ class _PayrollDetailsDialogState extends State<PayrollDetailsDialog> {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () async {
-                        final url = Uri.parse(
+                        await PdfLauncherService.openPdf(
+                          context,
                           '${construccion_erp_constants.host}/api/v1/payrolls/${widget.payrollId}/vouchers/pdf',
+                          errorMessage: 'No se pudo abrir el PDF.',
+                          mode: url_launcher.LaunchMode.externalApplication,
                         );
-                        if (await url_launcher.canLaunchUrl(url)) {
-                          await url_launcher.launchUrl(
-                            url,
-                            mode: url_launcher.LaunchMode.externalApplication,
-                          );
-                        } else {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('No se pudo abrir el PDF.'),
-                              ),
-                            );
-                          }
-                        }
                       },
                     ),
                     const SizedBox(width: 16),

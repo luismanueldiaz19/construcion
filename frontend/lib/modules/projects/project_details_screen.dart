@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -146,22 +147,12 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                   padding: const EdgeInsets.only(right: 15),
                   child: IconButton(
                     onPressed: () async {
-                      final url = Uri.parse(
+                      await PdfLauncherService.openPdf(
+                        context,
                         '$host/reports/proyecto/${proyecto.id}/pdf',
+                        errorMessage:
+                            'No se pudo abrir el reporte completo del proyecto',
                       );
-                      if (await canLaunchUrl(url)) {
-                        await launchUrl(url);
-                      } else {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'No se pudo abrir el reporte completo del proyecto',
-                              ),
-                            ),
-                          );
-                        }
-                      }
                     },
                     icon: const Icon(
                       Icons.print_outlined,

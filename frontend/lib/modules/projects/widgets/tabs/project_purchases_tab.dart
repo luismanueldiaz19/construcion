@@ -1,3 +1,4 @@
+import 'package:construccion_erp/services/pdf_launcher_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -362,10 +363,11 @@ class _ProjectPurchasesTabState extends State<ProjectPurchasesTab> {
                         url +=
                             '&fecha_fin=${DateFormat('yyyy-MM-dd').format(_endDate!)}';
                       }
-                      final uri = Uri.parse(url);
-                      if (await canLaunchUrl(uri)) {
-                        await launchUrl(uri);
-                      }
+                      await PdfLauncherService.openPdf(
+                        context,
+                        url,
+                        errorMessage: 'No se pudo abrir el reporte de compras',
+                      );
                     },
                   ),
                 ],
@@ -610,24 +612,12 @@ class _ProjectPurchasesTabState extends State<ProjectPurchasesTab> {
                                       ),
                                       tooltip: 'Imprimir Factura / PDF',
                                       onPressed: () async {
-                                        final url = Uri.parse(
+                                        await PdfLauncherService.openPdf(
+                                          context,
                                           '$host/compras/${c.id}/print',
+                                          errorMessage:
+                                              'No se pudo abrir el recibo',
                                         );
-                                        if (await canLaunchUrl(url)) {
-                                          await launchUrl(url);
-                                        } else {
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                  'No se pudo abrir el recibo',
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        }
                                       },
                                     ),
                                     const SizedBox(height: 8),
@@ -843,12 +833,11 @@ class _CompraDetailModalState extends State<_CompraDetailModal> {
                   IconButton(
                     icon: const Icon(Icons.print, color: Colors.black54),
                     onPressed: () async {
-                      final url = Uri.parse(
+                      await PdfLauncherService.openPdf(
+                        context,
                         '$host/compras/${detail['id']}/print',
+                        errorMessage: 'No se pudo abrir la factura PDF',
                       );
-                      if (await canLaunchUrl(url)) {
-                        await launchUrl(url);
-                      }
                     },
                   ),
                   IconButton(

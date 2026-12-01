@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/app_theme.dart';
 import '../../../../core/constants.dart';
+import '../../../../services/pdf_launcher_service.dart';
 import '../../../../models/partida.dart';
 import '../../../../models/subpartida.dart';
 import '../../../../widgets/app_alert.dart';
@@ -35,16 +35,11 @@ class _DetailPartidasTabState extends State<DetailPartidasTab> {
 
   Future<void> _openPdf(BuildContext context, Partida partida) async {
     if (partida.id == null) return;
-    final url = Uri.parse('$host/reports/partida/${partida.id}/pdf');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else if (context.mounted) {
-      AppAlert.showToast(
-        context,
-        'No se pudo abrir el PDF de la partida.',
-        type: AppAlertType.error,
-      );
-    }
+    await PdfLauncherService.openPdf(
+      context,
+      '$host/reports/partida/${partida.id}/pdf',
+      errorMessage: 'No se pudo abrir el PDF de la partida.',
+    );
   }
 
   Future<void> _handleRegisterAvance(

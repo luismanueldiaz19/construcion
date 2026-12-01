@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../core/constants.dart';
 import '../../../../models/gasto_proyecto.dart';
+import '../../../../services/pdf_launcher_service.dart';
 import '../../../../widgets/app_alert.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_confirm_dialog.dart';
@@ -52,17 +53,14 @@ class _DetailGastosTabState extends State<DetailGastosTab> {
     required String errorMessage,
     bool external = false,
   }) async {
-    final uri = Uri.parse(rawUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(
-        uri,
-        mode: external
-            ? LaunchMode.externalApplication
-            : LaunchMode.platformDefault,
-      );
-    } else if (context.mounted) {
-      AppAlert.showToast(context, errorMessage, type: AppAlertType.error);
-    }
+    await PdfLauncherService.openSmartUrl(
+      context,
+      rawUrl,
+      errorMessage: errorMessage,
+      mode: external
+          ? LaunchMode.externalApplication
+          : LaunchMode.platformDefault,
+    );
   }
 
   Future<void> _confirmDeleteGasto(

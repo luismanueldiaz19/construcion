@@ -28,8 +28,12 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
 
   int _currentSubTab =
       0; // 0 = Materiales, 1 = Almacenes, 2 = Por Obra, 3 = Recepción
-  bool _isLoading = true;
+  bool _isLoading = false;
   String? _error;
+
+  bool _materialesLoaded = false;
+  bool _almacenesLoaded = false;
+  bool _obrasLoaded = false;
 
   List<dynamic> _materiales = [];
   List<dynamic> _filteredMateriales = [];
@@ -43,7 +47,8 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
   @override
   void initState() {
     super.initState();
-    _loadAllData();
+    // Carga diferida: al entrar en Inventario solo carga la subpestaña activa (Materiales)
+    _loadCurrentTab(force: true);
     _searchController.addListener(_filterSearch);
   }
 
@@ -53,7 +58,25 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
     super.dispose();
   }
 
-  Future<void> _loadAllData() async {
+  /// Recarga únicamente los datos de la subpestaña activa (evita saturar el servidor).
+  Future<void> _loadAllData() => _loadCurrentTab(force: true);
+
+  Future<void> _loadCurrentTab({bool force = false}) async {
+    if (_currentSubTab == 0) {
+      if (_materialesLoaded && !force) return;
+      await _loadMaterialesTab();
+    } else if (_currentSubTab == 1) {
+      if (_almacenesLoaded && !force) return;
+      await _loadAlmacenesTab();
+    } else if (_currentSubTab == 2) {
+      if (_obrasLoaded && !force) return;
+      await _loadObrasTab();
+    } else if (_currentSubTab == 3 && force) {
+      await _refreshPendientesCount();
+    }
+  }
+
+  Future<void> _loadMaterialesTab() async {
     setState(() {
       _isLoading = true;
       _error = null;
@@ -63,18 +86,13 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
       final results = await Future.wait([
         _inventoryService.getMateriales(),
         _inventoryService.getCategorias(),
-        _inventoryService.getLocalInventories(),
-        _inventoryService.getInventarioPorProyecto(),
-        _purchaseService.getComprasPendientes().catchError((_) => <Compra>[]),
       ]);
 
       if (mounted) {
         setState(() {
           _materiales = results[0];
           _categorias = results[1];
-          _almacenes = results[2] as List<LocalInventory>;
-          _inventarioObras = results[3];
-          _pendientesRecepcion = results[4].length;
+          _materialesLoaded = true;
           _isLoading = false;
           _filterSearch();
         });
@@ -83,10 +101,84 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _error = 'Error al cargar inventario: $e';
+          _error = 'Error al cargar materiales: $e';
         });
       }
     }
+  }
+
+  Future<void> _loadAlmacenesTab() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final almacenes = await _inventoryService.getLocalInventories();
+      if (mounted) {
+        setState(() {
+          _almacenes = almacenes;
+          _almacenesLoaded = true;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Error al cargar almacenes: $e';
+        });
+      }
+    }
+  }
+
+  Future<void> _loadObrasTab() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final results = await Future.wait([
+        _inventoryService.getInventarioPorProyecto(),
+        _purchaseService.getComprasPendientes().catchError((_) => <Compra>[]),
+      ]);
+
+      if (mounted) {
+        setState(() {
+          _inventarioObras = results[0];
+          _pendientesRecepcion = results[1].length;
+          _obrasLoaded = true;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Error al cargar inventario de obras: $e';
+        });
+      }
+    }
+  }
+
+  Future<void> _refreshPendientesCount() async {
+    try {
+      final list = await _purchaseService.getComprasPendientes();
+      if (mounted) {
+        setState(() => _pendientesRecepcion = list.length);
+      }
+    } catch (_) {}
+  }
+
+  void _selectSubTab(int index) {
+    if (_currentSubTab == index) return;
+    setState(() {
+      _currentSubTab = index;
+      _error = null;
+      _filterSearch();
+    });
+    _loadCurrentTab(force: false);
   }
 
   void _filterSearch() {
@@ -547,49 +639,6 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: Color(0xFFE31E24),
-          strokeWidth: 2.5,
-        ),
-      );
-    }
-
-    if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                size: 48,
-                color: Color(0xFFDC2626),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF0F172A),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                text: 'Reintentar',
-                icon: Icons.refresh_rounded,
-                variant: AppButtonVariant.primary,
-                onPressed: _loadAllData,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     return RefreshIndicator(
       color: const Color(0xFFE31E24),
       onRefresh: _loadAllData,
@@ -615,19 +664,25 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                       _buildSubTabButton(
                         index: 0,
                         icon: Icons.category_rounded,
-                        label: 'Materiales (${_materiales.length})',
+                        label: _materialesLoaded
+                            ? 'Materiales (${_materiales.length})'
+                            : 'Materiales',
                       ),
                       const SizedBox(width: 8),
                       _buildSubTabButton(
                         index: 1,
                         icon: Icons.warehouse_rounded,
-                        label: 'Almacenes (${_almacenes.length})',
+                        label: _almacenesLoaded
+                            ? 'Almacenes (${_almacenes.length})'
+                            : 'Almacenes',
                       ),
                       const SizedBox(width: 8),
                       _buildSubTabButton(
                         index: 2,
                         icon: Icons.apartment_rounded,
-                        label: 'En Obras (${_inventarioObras.length})',
+                        label: _obrasLoaded
+                            ? 'En Obras (${_inventarioObras.length})'
+                            : 'En Obras',
                       ),
                       const SizedBox(width: 8),
                       _buildSubTabButton(
@@ -683,10 +738,8 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                         variant: AppButtonVariant.primary,
                         size: AppButtonSize.standard,
                         onPressed: () {
-                          setState(() {
-                            _currentSubTab = 3;
-                            _searchController.clear();
-                          });
+                          _searchController.clear();
+                          _selectSubTab(3);
                         },
                       ),
                   ],
@@ -717,17 +770,59 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
 
           // Contenido según la subpestaña activa
           Expanded(
-            child: _currentSubTab == 0
-                ? _buildMaterialesList()
-                : _currentSubTab == 1
-                    ? _buildAlmacenesList()
-                    : _currentSubTab == 2
-                        ? _buildInventarioObrasList()
-                        : ReceptionScreen(
-                            embedded: true,
-                            searchQuery: _searchController.text,
-                            onReceptionCompleted: _loadAllData,
+            child: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(
+                      color: Color(0xFFE31E24),
+                      strokeWidth: 2.5,
+                    ),
+                  )
+                : _error != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                size: 48,
+                                color: Color(0xFFDC2626),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              AppButton(
+                                text: 'Reintentar',
+                                icon: Icons.refresh_rounded,
+                                variant: AppButtonVariant.primary,
+                                onPressed: _loadAllData,
+                              ),
+                            ],
                           ),
+                        ),
+                      )
+                    : _currentSubTab == 0
+                        ? _buildMaterialesList()
+                        : _currentSubTab == 1
+                            ? _buildAlmacenesList()
+                            : _currentSubTab == 2
+                                ? _buildInventarioObrasList()
+                                : ReceptionScreen(
+                                    embedded: true,
+                                    searchQuery: _searchController.text,
+                                    onReceptionCompleted: () {
+                                      _obrasLoaded = false;
+                                      _refreshPendientesCount();
+                                    },
+                                  ),
           ),
         ],
       ),
@@ -742,12 +837,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
   }) {
     final isSelected = _currentSubTab == index;
     return InkWell(
-      onTap: () {
-        setState(() {
-          _currentSubTab = index;
-          _filterSearch();
-        });
-      },
+      onTap: () => _selectSubTab(index),
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
