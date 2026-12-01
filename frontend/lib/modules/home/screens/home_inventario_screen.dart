@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../models/compra.dart';
 import '../../../models/local_inventory.dart';
 import '../../../services/inventory_service.dart';
+import '../../../services/purchase_service.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../inventory/local_inventory_details_screen.dart';
 import '../../inventory/project_inventory_details_screen.dart';
+import '../../inventory/reception_screen.dart';
 
 /// Módulo unificado y moderno de Inventario para la barra de navegación del Home.
 class HomeInventarioScreen extends StatefulWidget {
@@ -20,9 +23,11 @@ class HomeInventarioScreen extends StatefulWidget {
 
 class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
   final InventoryService _inventoryService = InventoryService();
+  final PurchaseService _purchaseService = PurchaseService();
   final TextEditingController _searchController = TextEditingController();
 
-  int _currentSubTab = 0; // 0 = Materiales, 1 = Almacenes, 2 = Por Obra
+  int _currentSubTab =
+      0; // 0 = Materiales, 1 = Almacenes, 2 = Por Obra, 3 = Recepción
   bool _isLoading = true;
   String? _error;
 
@@ -31,6 +36,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
   List<dynamic> _categorias = [];
   List<LocalInventory> _almacenes = [];
   List<dynamic> _inventarioObras = [];
+  int _pendientesRecepcion = 0;
 
   int? _selectedCategoriaId;
 
@@ -59,6 +65,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
         _inventoryService.getCategorias(),
         _inventoryService.getLocalInventories(),
         _inventoryService.getInventarioPorProyecto(),
+        _purchaseService.getComprasPendientes().catchError((_) => <Compra>[]),
       ]);
 
       if (mounted) {
@@ -67,6 +74,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
           _categorias = results[1];
           _almacenes = results[2] as List<LocalInventory>;
           _inventarioObras = results[3];
+          _pendientesRecepcion = results[4].length;
           _isLoading = false;
           _filterSearch();
         });
@@ -598,33 +606,38 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
             ),
             child: Column(
               children: [
-                // Segmentos
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildSubTabButton(
+                // Segmentos deslizables (4 vistas: Materiales, Almacenes, En Obras, Recepción)
+                SizedBox(
+                  height: 36,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _buildSubTabButton(
                         index: 0,
                         icon: Icons.category_rounded,
                         label: 'Materiales (${_materiales.length})',
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildSubTabButton(
+                      const SizedBox(width: 8),
+                      _buildSubTabButton(
                         index: 1,
                         icon: Icons.warehouse_rounded,
                         label: 'Almacenes (${_almacenes.length})',
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildSubTabButton(
+                      const SizedBox(width: 8),
+                      _buildSubTabButton(
                         index: 2,
                         icon: Icons.apartment_rounded,
                         label: 'En Obras (${_inventarioObras.length})',
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      _buildSubTabButton(
+                        index: 3,
+                        icon: Icons.move_to_inbox_rounded,
+                        label: 'Recepción',
+                        badgeCount: _pendientesRecepcion,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
 
@@ -638,7 +651,9 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                             ? 'Buscar por nombre o código de material...'
                             : _currentSubTab == 1
                                 ? 'Filtrar almacenes...'
-                                : 'Buscar por nombre de obra...',
+                                : _currentSubTab == 2
+                                    ? 'Buscar por nombre de obra...'
+                                    : 'Buscar factura, proveedor u obra...',
                         prefixIconData: Icons.search_rounded,
                       ),
                     ),
@@ -658,6 +673,21 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                         variant: AppButtonVariant.primary,
                         size: AppButtonSize.standard,
                         onPressed: _openCreateAlmacenDialog,
+                      )
+                    else if (_currentSubTab == 2)
+                      AppButton(
+                        text: _pendientesRecepcion > 0
+                            ? 'Recibir ($_pendientesRecepcion)'
+                            : 'Recepción',
+                        icon: Icons.move_to_inbox_rounded,
+                        variant: AppButtonVariant.primary,
+                        size: AppButtonSize.standard,
+                        onPressed: () {
+                          setState(() {
+                            _currentSubTab = 3;
+                            _searchController.clear();
+                          });
+                        },
                       ),
                   ],
                 ),
@@ -691,7 +721,13 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
                 ? _buildMaterialesList()
                 : _currentSubTab == 1
                     ? _buildAlmacenesList()
-                    : _buildInventarioObrasList(),
+                    : _currentSubTab == 2
+                        ? _buildInventarioObrasList()
+                        : ReceptionScreen(
+                            embedded: true,
+                            searchQuery: _searchController.text,
+                            onReceptionCompleted: _loadAllData,
+                          ),
           ),
         ],
       ),
@@ -702,6 +738,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
     required int index,
     required IconData icon,
     required String label,
+    int badgeCount = 0,
   }) {
     final isSelected = _currentSubTab == index;
     return InkWell(
@@ -714,7 +751,7 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 11),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(10),
@@ -725,25 +762,43 @@ class _HomeInventarioScreenState extends State<HomeInventarioScreen> {
           ),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               icon,
               size: 15,
-              color: isSelected ? const Color(0xFFE31E24) : const Color(0xFF64748B),
+              color: isSelected
+                  ? const Color(0xFFE31E24)
+                  : const Color(0xFF64748B),
             ),
             const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? Colors.white : const Color(0xFF334155),
-                ),
-                overflow: TextOverflow.ellipsis,
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                color: isSelected ? Colors.white : const Color(0xFF334155),
               ),
             ),
+            if (badgeCount > 0) ...[
+              const SizedBox(width: 5),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE31E24),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '$badgeCount',
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

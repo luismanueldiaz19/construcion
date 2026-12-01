@@ -9,7 +9,9 @@ import '../providers/purchase_provider.dart';
 /// Barra inferior estandarizada con desglose de totales e invocación de acciones
 /// principales mediante botones globales con indicador de carga integrado.
 class PurchaseBottomBar extends StatelessWidget {
-  const PurchaseBottomBar({super.key});
+  final bool popOnSuccess;
+
+  const PurchaseBottomBar({super.key, this.popOnSuccess = false});
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +191,9 @@ class PurchaseBottomBar extends StatelessWidget {
           'Compra registrada correctamente',
           type: AppAlertType.success,
         );
+        if (popOnSuccess && Navigator.canPop(context)) {
+          Navigator.of(context).pop(true);
+        }
       }
     } catch (e) {
       if (context.mounted) {

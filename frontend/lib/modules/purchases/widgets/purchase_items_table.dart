@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../widgets/app_card.dart';
-import '../../../../widgets/search_selector_dialog.dart';
+import '../../../../widgets/material_selector_sheet.dart';
 import '../providers/purchase_provider.dart';
 
 /// Tabla de partidas de compra completamente responsiva:
@@ -602,19 +602,26 @@ class _EmptySearchRow extends StatelessWidget {
   }
 }
 
-void _showMaterialSearch(BuildContext context, PurchaseProvider provider, int index) async {
-  final result = await showDialog<int>(
-    context: context,
-    builder: (ctx) => SearchSelectorDialog(
-      title: 'Seleccionar Material',
-      items: provider.materiales,
-      displayMapper: (m) => "${m['nombre']} (${m['unidad']})",
-      subtitleMapper: (m) =>
-          "Código: ${m['codigo'] ?? 'N/A'} • Ref: \$${m['precio_costo'] ?? '0.00'}",
-      onAdd: () {
-        Navigator.pop(ctx);
-      },
-    ),
+void _showMaterialSearch(
+  BuildContext context,
+  PurchaseProvider provider,
+  int index,
+) async {
+  final currentRowId = provider.items[index]['material_id'] as int?;
+  final selectedIds = provider.items
+      .map((item) => item['material_id'])
+      .whereType<int>()
+      .where((id) => id != currentRowId)
+      .toSet();
+
+  final result = await MaterialSelectorSheet.show(
+    context,
+    materiales: provider.materiales,
+    alreadySelectedIds: selectedIds,
+    onCreateMaterial: (data) async {
+      await provider.quickAddMaterial(data);
+      return provider.materiales;
+    },
   );
 
   if (!context.mounted) return;

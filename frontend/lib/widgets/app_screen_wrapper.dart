@@ -81,14 +81,19 @@ class AppScreenWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isMobile = _isMobile(context);
-    final EdgeInsetsGeometry effectivePadding = contentPadding ??
+    final EdgeInsetsGeometry effectivePadding =
+        contentPadding ??
         EdgeInsets.symmetric(
           horizontal: isMobile ? 12.0 : 16.0,
           vertical: isMobile ? 10.0 : 14.0,
         );
 
+    final bool isStandalone = Navigator.canPop(context);
+
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: isStandalone
+          ? const Color(0xFFF8FAFC)
+          : Colors.transparent,
       body: SafeArea(
         child: Padding(
           padding: effectivePadding,
@@ -106,9 +111,7 @@ class AppScreenWrapper extends StatelessWidget {
                 filterBar!,
               ],
               const SizedBox(height: 12),
-              Expanded(
-                child: _buildBody(context, isMobile),
-              ),
+              Expanded(child: _buildBody(context, isMobile)),
             ],
           ),
         ),
@@ -122,10 +125,7 @@ class AppScreenWrapper extends StatelessWidget {
     }
 
     if (errorMessage != null) {
-      return _ErrorView(
-        message: errorMessage!,
-        onRetry: onRetry,
-      );
+      return _ErrorView(message: errorMessage!, onRetry: onRetry);
     }
 
     if (isMobile) {
@@ -135,10 +135,7 @@ class AppScreenWrapper extends StatelessWidget {
       // Fallback seguro: scroll horizontal para evitar overflow de desktopView
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: SizedBox(
-          width: breakpoint,
-          child: desktopView,
-        ),
+        child: SizedBox(width: breakpoint, child: desktopView),
       );
     }
 
@@ -279,10 +276,7 @@ class _LoadingView extends StatelessWidget {
           SizedBox(height: 12),
           Text(
             'Cargando datos...',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppTheme.textSecondary,
-            ),
+            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
         ],
       ),
@@ -295,10 +289,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const _ErrorView({
-    required this.message,
-    this.onRetry,
-  });
+  const _ErrorView({required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -351,7 +342,10 @@ class _ErrorView extends StatelessWidget {
                   foregroundColor: Colors.white,
                   minimumSize: const Size(120, 36),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  textStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

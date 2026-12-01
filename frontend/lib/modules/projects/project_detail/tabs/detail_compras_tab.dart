@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/app_theme.dart';
@@ -9,10 +10,13 @@ import '../../../../models/proyecto.dart';
 import '../../../../services/purchase_service.dart';
 import '../../../../widgets/app_alert.dart';
 import '../../../../widgets/app_button.dart';
+import '../../../../widgets/app_date_range_picker_dialog.dart';
 import '../../../../widgets/app_empty_state.dart';
 import '../../../../widgets/app_status_badge.dart';
 import '../../../../widgets/app_text_field.dart';
+import '../../../purchases/screens/purchase_form_screen.dart';
 import '../dialogs/compra_detail_sheet.dart';
+import '../providers/project_detail_provider.dart';
 
 /// Pestaña 5 (Compras): Filtros compactos, KPIs sin overflow y lista limpia integrada.
 class DetailComprasTab extends StatefulWidget {
@@ -127,20 +131,11 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
   }
 
   Future<void> _pickDateRange() async {
-    final picked = await showDateRangePicker(
-      context: context,
+    final picked = await AppDateRangePickerDialog.show(
+      context,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
       initialDateRange: _dateRange,
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: AppTheme.accentColor,
-            onPrimary: Colors.white,
-          ),
-        ),
-        child: child!,
-      ),
     );
     if (picked != null) {
       setState(() => _dateRange = picked);
@@ -157,6 +152,26 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
       await launchUrl(uri);
     } else if (context.mounted) {
       AppAlert.showToast(context, errorMessage, type: AppAlertType.error);
+    }
+  }
+
+  Future<void> _openAddCompra() async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PurchaseFormScreen(
+          initialProyectoId: widget.proyecto.id,
+          initialProyectoNombre: widget.proyecto.nombre,
+          popOnSuccess: true,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    await _loadCompras();
+    if (result == true && mounted) {
+      try {
+        context.read<ProjectDetailProvider>().refresh();
+      } catch (_) {}
     }
   }
 
@@ -195,7 +210,10 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
     }
 
     final compras = _filteredCompras;
-    final currencyFmt = NumberFormat.currency(symbol: 'RD\$ ', decimalDigits: 2);
+    final currencyFmt = NumberFormat.currency(
+      symbol: 'RD\$ ',
+      decimalDigits: 2,
+    );
     final shortDate = DateFormat('dd/MM');
 
     final totalCompras = compras.fold<double>(0.0, (s, c) => s + c.total);
@@ -229,12 +247,20 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
             ),
             const SizedBox(height: 8),
 
-            // Controles compactos: Fecha, Ordenar, Imprimir
+            // Controles compactos: Nueva Compra, Fecha, Ordenar, Imprimir
             Wrap(
               spacing: 6,
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                AppButton(
+                  text: 'Nueva Compra',
+                  icon: Icons.add_shopping_cart_rounded,
+                  size: AppButtonSize.compact,
+                  variant: AppButtonVariant.primary,
+                  borderRadius: 8,
+                  onPressed: _openAddCompra,
+                ),
                 AppButton(
                   text: _dateRange == null
                       ? 'Fechas'
@@ -310,11 +336,13 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
 
             // Lista limpia de compras
             if (compras.isEmpty)
-              const AppEmptyState(
+              AppEmptyState(
                 icon: Icons.shopping_cart_outlined,
                 title: 'Sin compras registradas',
                 description:
                     'No hay compras asociadas a este proyecto con los filtros actuales.',
+                actionText: 'Agregar Compra',
+                onAction: _openAddCompra,
               )
             else
               ...compras.map((c) {
@@ -333,10 +361,11 @@ class _DetailComprasTabState extends State<DetailComprasTab> {
                               width: 26,
                               height: 26,
                               decoration: BoxDecoration(
-                                color: (isPaid
-                                        ? const Color(0xFF16A34A)
-                                        : const Color(0xFFD97706))
-                                    .withValues(alpha: 0.12),
+                                color:
+                                    (isPaid
+                                            ? const Color(0xFF16A34A)
+                                            : const Color(0xFFD97706))
+                                        .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(7),
                               ),
                               alignment: Alignment.center,

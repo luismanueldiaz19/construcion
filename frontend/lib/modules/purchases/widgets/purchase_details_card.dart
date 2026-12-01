@@ -6,7 +6,7 @@ import '../../../../widgets/app_card.dart';
 import '../../../../widgets/app_date_picker_field.dart';
 import '../../../../widgets/app_dropdown.dart';
 import '../../../../widgets/app_text_field.dart';
-import '../../../../widgets/search_selector_dialog.dart';
+import '../../../../widgets/proveedor_selector.dart';
 import '../providers/purchase_provider.dart';
 
 /// Tarjeta de detalles de compra estandarizada con componentes globales.
@@ -20,16 +20,14 @@ class PurchaseDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<PurchaseProvider>();
 
-    // Obtener nombre del proveedor seleccionado
-    final selectedProveedor = provider.proveedores.cast<dynamic>().firstWhere(
-      (p) => (p is Proveedor ? p.id : p['id']) == provider.selectedProveedorId,
-      orElse: () => null,
-    );
-    final String proveedorTexto = selectedProveedor != null
-        ? (selectedProveedor is Proveedor
-            ? selectedProveedor.name
-            : selectedProveedor['nombre'] ?? '')
-        : '';
+    // Obtener proveedor seleccionado
+    Proveedor? selectedProveedor;
+    for (final p in provider.proveedores) {
+      if (p.id == provider.selectedProveedorId) {
+        selectedProveedor = p;
+        break;
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -42,19 +40,12 @@ class PurchaseDetailsCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 1. Selector de Proveedor
-              InkWell(
-                onTap: () => _showSupplierSearch(context, provider),
-                borderRadius: BorderRadius.circular(10),
-                child: IgnorePointer(
-                  child: AppTextField(
-                    labelText: 'Proveedor',
-                    hintText: 'Buscar y seleccionar proveedor...',
-                    controller: TextEditingController(text: proveedorTexto),
-                    prefixIconData: Icons.storefront_rounded,
-                    suffixIcon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
-                  ),
-                ),
+              // 1. Selector de Proveedor (mismo patrón moderno que ClientSelector)
+              ProveedorSelector(
+                selectedProveedor: selectedProveedor,
+                initialProveedores: provider.proveedores,
+                onChanged: (prov) => provider.updateProveedor(prov?.id),
+                onProveedorCreated: provider.reloadProveedores,
               ),
 
               const SizedBox(height: 12),
@@ -194,25 +185,6 @@ class PurchaseDetailsCard extends StatelessWidget {
         _buildUploadInvoiceCard(),
       ],
     );
-  }
-
-  void _showSupplierSearch(BuildContext context, PurchaseProvider provider) async {
-    final result = await showDialog<int>(
-      context: context,
-      builder: (context) => SearchSelectorDialog(
-        title: 'Seleccionar Proveedor',
-        items: provider.proveedores,
-        displayMapper: (p) => (p as Proveedor).name,
-        subtitleMapper: (p) => 'RNC: ${(p as Proveedor).rnc ?? 'N/A'}',
-        onAdd: () {
-          Navigator.pop(context);
-        },
-      ),
-    );
-
-    if (result != null) {
-      provider.updateProveedor(result);
-    }
   }
 
   Widget _buildUploadInvoiceCard() {

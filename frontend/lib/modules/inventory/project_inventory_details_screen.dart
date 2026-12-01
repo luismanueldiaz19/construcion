@@ -8,6 +8,7 @@ import '../../models/proyecto.dart';
 import '../../models/local_inventory.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../widgets/app_header_bar.dart';
+import 'reception_screen.dart';
 
 class ProjectInventoryDetailsScreen extends StatefulWidget {
   final int proyectoId;
@@ -161,7 +162,10 @@ class _ProjectInventoryDetailsScreenState
                           borderRadius: BorderRadius.circular(8),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: _selectedTab == 0
                                   ? const Color(0xFFE31E24)
@@ -178,15 +182,19 @@ class _ProjectInventoryDetailsScreenState
                                       ? Colors.white
                                       : const Color(0xFF64748B),
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Balance de Stock (${balance.length})',
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: _selectedTab == 0
-                                        ? Colors.white
-                                        : const Color(0xFF64748B),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Stock (${balance.length})',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: _selectedTab == 0
+                                          ? Colors.white
+                                          : const Color(0xFF64748B),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -194,14 +202,17 @@ class _ProjectInventoryDetailsScreenState
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: InkWell(
                           onTap: () => setState(() => _selectedTab = 1),
                           borderRadius: BorderRadius.circular(8),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: _selectedTab == 1
                                   ? const Color(0xFFE31E24)
@@ -213,20 +224,71 @@ class _ProjectInventoryDetailsScreenState
                               children: [
                                 Icon(
                                   Icons.swap_vert_rounded,
-                                  size: 16,
+                                  size: 15,
                                   color: _selectedTab == 1
                                       ? Colors.white
                                       : const Color(0xFF64748B),
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Movimientos (${movimientos.length})',
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: _selectedTab == 1
-                                        ? Colors.white
-                                        : const Color(0xFF64748B),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Movs. (${movimientos.length})',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: _selectedTab == 1
+                                          ? Colors.white
+                                          : const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => setState(() => _selectedTab = 2),
+                          borderRadius: BorderRadius.circular(8),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _selectedTab == 2
+                                  ? const Color(0xFFE31E24)
+                                  : const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.move_to_inbox_rounded,
+                                  size: 15,
+                                  color: _selectedTab == 2
+                                      ? Colors.white
+                                      : const Color(0xFF64748B),
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Recepción',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: _selectedTab == 2
+                                          ? Colors.white
+                                          : const Color(0xFF64748B),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -242,7 +304,14 @@ class _ProjectInventoryDetailsScreenState
                 Expanded(
                   child: _selectedTab == 0
                       ? _buildBalanceTab()
-                      : _buildMovementsTab(),
+                      : _selectedTab == 1
+                          ? _buildMovementsTab()
+                          : ReceptionScreen(
+                              proyectoId: widget.proyectoId,
+                              proyectoNombre: widget.proyectoNombre,
+                              embedded: true,
+                              onReceptionCompleted: _fetchData,
+                            ),
                 ),
               ],
             ),

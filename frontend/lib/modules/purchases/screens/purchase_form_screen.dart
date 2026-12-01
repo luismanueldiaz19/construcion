@@ -11,19 +11,40 @@ import '../widgets/purchase_items_table.dart';
 /// Pantalla de registro de compra reconstruida con soporte nativo para los 2 modos
 /// de pantalla (Escritorio y Móvil), cero desbordamientos y componentes globales UI.
 class PurchaseFormScreen extends StatelessWidget {
-  const PurchaseFormScreen({super.key});
+  final int? initialProyectoId;
+  final String? initialProyectoNombre;
+  final bool popOnSuccess;
+
+  const PurchaseFormScreen({
+    super.key,
+    this.initialProyectoId,
+    this.initialProyectoNombre,
+    this.popOnSuccess = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => PurchaseProvider(),
-      child: const _PurchaseFormContent(),
+      create: (_) => PurchaseProvider(
+        initialProyectoId: initialProyectoId,
+        initialProyectoNombre: initialProyectoNombre,
+      ),
+      child: _PurchaseFormContent(
+        initialProyectoNombre: initialProyectoNombre,
+        popOnSuccess: popOnSuccess,
+      ),
     );
   }
 }
 
 class _PurchaseFormContent extends StatelessWidget {
-  const _PurchaseFormContent();
+  final String? initialProyectoNombre;
+  final bool popOnSuccess;
+
+  const _PurchaseFormContent({
+    this.initialProyectoNombre,
+    this.popOnSuccess = false,
+  });
 
   void _showDraftsDialog(BuildContext context, PurchaseProvider provider) {
     showDialog(
@@ -41,7 +62,10 @@ class _PurchaseFormContent extends StatelessWidget {
 
     return AppScreenWrapper(
       title: 'Nueva Orden de Compra',
-      subtitle: 'Registro de materiales y suministros para proyectos de obra',
+      subtitle: initialProyectoNombre != null &&
+              initialProyectoNombre!.trim().isNotEmpty
+          ? 'Proyecto: $initialProyectoNombre'
+          : 'Registro de materiales y suministros para proyectos de obra',
       isLoading: provider.isLoading,
       errorMessage: provider.error,
       onRetry: provider.loadData,
@@ -90,20 +114,20 @@ class _PurchaseFormContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const PurchaseBottomBar(),
+          PurchaseBottomBar(popOnSuccess: popOnSuccess),
         ],
       ),
       // Modo 2: Móvil (< 850px) - Distribución vertical con scroll seguro
-      mobileView: const SingleChildScrollView(
+      mobileView: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PurchaseDetailsCard(),
-            SizedBox(height: 14),
-            PurchaseItemsTable(),
-            SizedBox(height: 14),
-            PurchaseBottomBar(),
-            SizedBox(height: 20),
+            const PurchaseDetailsCard(),
+            const SizedBox(height: 14),
+            const PurchaseItemsTable(),
+            const SizedBox(height: 14),
+            PurchaseBottomBar(popOnSuccess: popOnSuccess),
+            const SizedBox(height: 20),
           ],
         ),
       ),

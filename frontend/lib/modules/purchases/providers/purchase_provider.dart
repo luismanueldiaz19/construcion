@@ -12,6 +12,9 @@ class PurchaseProvider extends ChangeNotifier {
   final InventoryService _inventoryService = InventoryService();
   final PurchaseService _purchaseService = PurchaseService();
 
+  final int? initialProyectoId;
+  final String? initialProyectoNombre;
+
   int? selectedProveedorId;
   int? selectedProyectoId;
   String tipoCompra = 'Contado';
@@ -33,7 +36,11 @@ class PurchaseProvider extends ChangeNotifier {
   bool isSubmitting = false;
   String? error;
 
-  PurchaseProvider() {
+  PurchaseProvider({
+    this.initialProyectoId,
+    this.initialProyectoNombre,
+  }) {
+    selectedProyectoId = initialProyectoId;
     loadData();
     addItem();
   }
@@ -61,6 +68,16 @@ class PurchaseProvider extends ChangeNotifier {
 
       materiales = loadedMaterials;
       proyectos = loadedProjects.map((p) => p.toJson()).toList();
+      if (initialProyectoId != null) {
+        final exists = proyectos.any((p) => p['id'] == initialProyectoId);
+        if (!exists) {
+          proyectos.insert(0, {
+            'id': initialProyectoId,
+            'nombre': initialProyectoNombre ?? 'Proyecto #$initialProyectoId',
+          });
+        }
+        selectedProyectoId ??= initialProyectoId;
+      }
       proveedores = loadedSuppliers;
     } catch (e) {
       error = e.toString();
@@ -203,7 +220,7 @@ class PurchaseProvider extends ChangeNotifier {
 
   void _resetForm() {
     selectedProveedorId = null;
-    selectedProyectoId = null;
+    selectedProyectoId = initialProyectoId;
     tipoCompra = 'Contado';
     fecha = DateTime.now();
     fechaVencimiento = null;
